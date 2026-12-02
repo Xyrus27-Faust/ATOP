@@ -161,6 +161,157 @@ function AssessorFeedback({ assessors }) {
   )
 }
 
+// Per-criterion averages over submitted scoresheets only. Weighted is rating ÷ 5 × points, as in
+// the API's CriterionScore, so the points column sums to the entry's mean.
+function criterionAverages(data) {
+  const sheets = data.assessors.filter((a) => a.status === 'Submitted')
+  return data.criteria.map((c) => {
+    const ratings = sheets.flatMap((a) => a.scores.filter((s) => s.criterionId === c.criterionId).map((s) => s.rating))
+    const rating = ratings.length ? ratings.reduce((sum, r) => sum + r, 0) / ratings.length : null
+    return { ...c, rating, weighted: rating == null ? null : (rating / 5) * c.points }
+  })
+}
+
+// The sheet an admin prints to PDF and emails to the entry's sender. Scores and rank only: no
+// assessor names and no feedback, because assessors were told their notes stay with ATOP.
+function ScoreSummarySheet({ results, row, bracketSize, data, onDone }) {
+  const crits = criterionAverages(data)
+  const sheets = data.assessors.filter((a) => a.status === 'Submitted').length
+
+  useEffect(() => {
+    document.body.classList.add('sr-printing')
+    // Save-as-PDF names the file after the title; one file per sender needs a distinct name.
+    const prevTitle = document.title
+    document.title = `Score summary – ${row.title}`
+    const done = () => onDone(null)
+    window.addEventListener('afterprint', done)
+    // A tick so the portal is in the DOM before the print dialog snapshots the page.
+    const t = setTimeout(() => window.print(), 50)
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('afterprint', done)
+      document.body.classList.remove('sr-printing')
+      document.title = prevTitle
+    }
+  }, [onDone, row.title])
+
+  return createPortal(
+    <div className="sr-sheet">
+      <p className="sr-sheet-eyebrow">ATOP Pearl Awards · Score summary</p>
+      <h1>{row.title}</h1>
+      <p className="sr-sheet-meta">{row.lguName} · #{results.categoryNumber} {results.categoryName}</p>
+
+      <div className="sr-sheet-stats">
+        <div><span>Average score</span><b>{fmt(row.mean)}</b><small>out of 100</small></div>
+        <div>
+          <span>Rank</span><b>{row.rank ?? '—'}</b>
+          <small>of {bracketSize} in {row.bracket === 'All' ? 'the category' : `the ${row.bracket} bracket`}</small>
+        </div>
+        <div><span>Outcome</span><b className="is-word">{row.status === 'Finalist' ? 'Finalist' : 'Not a finalist'}</b></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Criterion</th><th>Average rating (0–5)</th><th>Points</th></tr>
+        </thead>
+        <tbody>
+          {crits.map((c) => (
+            <tr key={c.criterionId}>
+              <td>{c.name}</td>
+              <td>{formatRating(c.rating)}</td>
+              <td>{fmt(c.weighted)} / {c.points}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <p className="sr-sheet-foot">
+        Average of {sheets} independent {sheets === 1 ? 'assessment' : 'assessments'}. Ranked by average score within the bracket.
+        Issued {formatDate(new Date(), { dateStyle: 'long' })}.
+      </p>
+    </div>,
+    document.body,
+  )
+}
+
+// Score summaries to each entry's sender (ATOP, 2026-12-02). A dry run says how many, then batches of
+// 40 (the API stops a request at 60 s) until none are left or a batch fails. Built like the
+// evaluation page's Send certificates.
+const sendScoreSummaries = (category, { send = false, take = 40 } = {}) =>
+  api.post(`/admin/scoring/${category}/send-summaries?send=${send}&take=${take}`, undefined, {
+    auth: true,
+    timeoutMs: 90_000,
+  })
+
+// The send's outcome goes to the page banner: the results reload afterwards to show who was emailed,
+// and that reload swaps this button out, so a message kept here would vanish.
+function SummariesButton({ category, onFinished }) {
+  const [state, setState] = useState({ phase: 'idle' }) // idle | checking | confirm | sending | done
+  const [error, setError] = useState(null)
+
+  const check = async () => {
+    setError(null)
+    setState({ phase: 'checking' })
+    try {
+      const dry = await sendScoreSummaries(category)
+      setState(dry.due === 0 ? { phase: 'done', sent: 0, failed: 0 } : { phase: 'confirm', due: dry.due })
+    } catch (err) {
+      setError(err?.message || 'Could not check. Try again.')
+      setState({ phase: 'idle' })
+    }
+  }
+
+  const send = async () => {
+    setError(null)
+    let sent = 0
+    let failed = 0
+    setState({ phase: 'sending', sent, due: state.due })
+    try {
+      for (;;) {
+        const run = await sendScoreSummaries(category, { send: true })
+        sent += run.sent
+        failed += run.failed
+        setState({ phase: 'sending', sent, due: state.due })
+        // A batch that failed outright would fail again: stop and say so rather than loop.
+        if (run.remaining === 0 || run.failed > 0 || run.sent === 0) break
+      }
+      onFinished(failed > 0
+        ? { tone: 'warn', text: `${sent} score ${sent === 1 ? 'summary' : 'summaries'} sent, ${failed} failed — run it again to retry.` }
+        : { tone: 'success', text: `${sent} score ${sent === 1 ? 'summary' : 'summaries'} emailed to their senders.` })
+    } catch (err) {
+      onFinished({ tone: 'error', text: `${err?.message || 'Sending stopped.'} ${sent} sent so far — run it again to continue.` })
+    }
+  }
+
+  const { phase } = state
+  return (
+    <span className="sr-send">
+      {phase === 'confirm' ? (
+        <span className="sr-confirm">
+          <button type="button" className="dash-btn" onClick={send}>
+            <i className="fas fa-paper-plane" aria-hidden="true" /> Email {state.due} summar{state.due === 1 ? 'y' : 'ies'}
+          </button>
+          <button type="button" className="dash-btn is-ghost" onClick={() => setState({ phase: 'idle' })}>Cancel</button>
+        </span>
+      ) : (
+        <button type="button" className="dash-btn" onClick={check} disabled={phase === 'checking' || phase === 'sending'}>
+          <i className={`fas ${phase === 'checking' || phase === 'sending' ? 'fa-spinner fa-spin' : 'fa-envelope'}`} aria-hidden="true" />{' '}
+          {phase === 'sending' ? `Sending… ${state.sent} of ${state.due}` : 'Email score summaries'}
+        </button>
+      )}
+      {phase === 'confirm' && (
+        <span className="sr-send-note">{state.due} sender{state.due === 1 ? '' : 's'} not yet emailed. Each gets their own scores and rank, with no assessor names or feedback.</span>
+      )}
+      {phase === 'done' && (
+        <span className="sr-send-note" role="status">
+          Every sender in this category has their summary.
+        </span>
+      )}
+      {error && <span className="sr-send-error" role="alert">{error}</span>}
+    </span>
+  )
+}
+
 // A small click-to-open info popover. Portaled to <body> so the table's overflow container
 // can't clip it; closes on outside click, Escape, or any scroll/resize.
 function InfoPopover({ title, children }) {
@@ -218,6 +369,7 @@ export default function ScoringResultsPage() {
   const [finalizing, setFinalizing] = useState(false)
   const [banner, setBanner] = useState(null) // { tone, text }
   const [missing, setMissing] = useState(null)
+  const [summaryFor, setSummaryFor] = useState(null) // entryId whose score sheet is printing
   const [expanded, setExpanded] = useState(() => new Set()) // entryIds whose breakdown is open
   const [breakdowns, setBreakdowns] = useState({}) // entryId -> { loading | error | data }
 
@@ -357,6 +509,7 @@ export default function ScoringResultsPage() {
             </div>
 
             <div className="sr-action-btns">
+              {results.finalized && !confirming && <SummariesButton key={selected} category={selected} onFinished={(b) => { setBanner(b); resultsQ.reload() }} />}
               {confirming ? (
                 <div className="sr-confirm">
                   <span className="sr-confirm-q">{results.finalized ? 'Re-run finalize?' : 'Finalize this category?'}</span>
@@ -446,6 +599,9 @@ export default function ScoringResultsPage() {
                                 <td className="sr-entry">
                                   <span className="sr-title">{isFinalist && <i className="fas fa-trophy sr-trophy" aria-hidden="true" />}{r.title}</span>
                                   <span className="sr-lgu">{r.lguName}</span>
+                                  {r.scoreSummarySentAt && (
+                                    <span className="sr-sent"><i className="fas fa-envelope-circle-check" aria-hidden="true" /> Summary emailed {formatDate(r.scoreSummarySentAt, { dateStyle: 'medium' })}</span>
+                                  )}
                                 </td>
                                 <td className="sr-num sr-mean">{fmt(r.mean)}</td>
                                 <td className="sr-num">{r.copeland ?? '—'}</td>
@@ -481,6 +637,18 @@ export default function ScoringResultsPage() {
                                           />
                                         )
                                     ) : null}
+                                    {/* Only once finalized: before that, scores and rank can still move. */}
+                                    {bd?.data && results.finalized && bd.data.assessors.length > 0 && (
+                                      <div className="sr-bd-print">
+                                        <button type="button" className="dash-btn sr-bd-btn" onClick={() => setSummaryFor(r.entryId)}>
+                                          <i className="fas fa-print" aria-hidden="true" /> Print score summary
+                                        </button>
+                                        <span>For the entry&rsquo;s sender: scores and rank only, no assessor names or feedback.</span>
+                                      </div>
+                                    )}
+                                    {summaryFor === r.entryId && bd?.data && (
+                                      <ScoreSummarySheet results={results} row={r} bracketSize={rows.length} data={bd.data} onDone={setSummaryFor} />
+                                    )}
                                   </td>
                                 </tr>
                               )}
@@ -591,6 +759,35 @@ export default function ScoringResultsPage() {
         .sr-bd-fb-note { margin-top: 12px; padding: 11px 14px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); }
         .sr-bd-fb-who { display: block; font-family: var(--font-heading); font-size: 0.76rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
         .sr-bd-fb-note p { font-family: var(--font-body); font-size: 0.86rem; line-height: 1.6; color: var(--text-body); white-space: pre-wrap; }
+
+        .sr-action-btns { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+        .sr-send { display: inline-flex; flex-direction: column; gap: 4px; }
+        .sr-send-note { font-size: 0.8rem; color: var(--gray-600); max-width: 260px; }
+        .sr-send-error { font-size: 0.8rem; color: #B91C1C; max-width: 260px; }
+        .sr-sent { display: block; margin-top: 3px; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 600; color: var(--gray-600); }
+        .sr-sent i { color: var(--gold-dark); margin-right: 4px; }
+        .sr-bd-print { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 0 16px 16px; font-family: var(--font-body); font-size: 0.76rem; color: var(--gray-600); }
+
+        /* Printed score summary: everything but the sheet is hidden while it prints. */
+        .sr-sheet { display: none; }
+        @media print {
+          body.sr-printing > *:not(.sr-sheet) { display: none !important; }
+          body.sr-printing > .sr-sheet { display: block; padding: 8mm; color: #0f192e; font-family: var(--font-body); }
+          .sr-sheet-eyebrow { font-family: var(--font-heading); font-size: 9pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8a6d1f; }
+          .sr-sheet h1 { font-family: var(--font-heading); font-size: 20pt; margin: 6pt 0 2pt; }
+          .sr-sheet-meta { font-size: 10pt; color: #555; }
+          .sr-sheet-stats { display: flex; gap: 12pt; margin: 16pt 0; }
+          .sr-sheet-stats > div { flex: 1; border: 1px solid #ccc; border-radius: 6pt; padding: 10pt; }
+          .sr-sheet-stats span { display: block; font-size: 8pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #555; }
+          .sr-sheet-stats b { display: block; font-family: var(--font-heading); font-size: 22pt; margin-top: 2pt; }
+          .sr-sheet-stats b.is-word { font-size: 14pt; margin-top: 8pt; }
+          .sr-sheet-stats small { font-size: 8.5pt; color: #555; }
+          .sr-sheet table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+          .sr-sheet th, .sr-sheet td { border-bottom: 1px solid #ddd; padding: 6pt 4pt; text-align: right; }
+          .sr-sheet th:first-child, .sr-sheet td:first-child { text-align: left; }
+          .sr-sheet th { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+          .sr-sheet-foot { margin-top: 14pt; font-size: 8.5pt; color: #555; }
+        }
 
         @media (max-width: 620px) { .sr-action { flex-direction: column; align-items: stretch; } }
       `}</style>
