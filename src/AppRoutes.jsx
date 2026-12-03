@@ -53,6 +53,7 @@ import CheckpointDetailPage from './dashboard/pages/CheckpointDetailPage'
 import PassPage from './components/pass/PassPage'
 import EvaluationPage from './components/evaluation/EvaluationPage'
 import AdminEvaluationPage from './dashboard/pages/AdminEvaluationPage'
+import ResultsAnnouncementPage from './dashboard/pages/ResultsAnnouncementPage'
 import RosterPage from './components/roster/RosterPage'
 
 // Auth pages are real routes (the emailed links point at /verify-email and
@@ -165,6 +166,7 @@ export default function AppRoutes() {
             <Route path="admin/adjudicators" element={<AdjudicatorAdminPage />} />
             <Route path="admin/finals" element={<FinalsResultsPage />} />
             <Route path="admin/finalists" element={<FinalistRosterPage />} />
+            <Route path="admin/announce" element={<ResultsAnnouncementPage />} />
             <Route path="admin/access" element={<AdminAccessPage />} />
             {/* The staff lists have moved three times; an old bookmark still lands on them. */}
             <Route path="admin/checkin/staff" element={<OldStaff />} />

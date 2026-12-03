@@ -138,6 +138,8 @@ const WINNERS = { to: '/dashboard/admin/finals', label: 'Finals Results', icon: 
 // The whole finalist roster on one screen, shaped like the official list so the two can be read
 // against each other — the per-category boards answer a different question.
 const ROSTER = { to: '/dashboard/admin/finalists', label: 'All Finalists', icon: 'fa-list-ol' }
+// The one switch that releases the judging outcome to entrants, the repository and the score mail.
+const ANNOUNCE = { to: '/dashboard/admin/announce', label: 'Announce Results', icon: 'fa-bullhorn' }
 const ACCESS = { to: '/dashboard/admin/access', label: 'Manage Validators', icon: 'fa-user-shield' }
 // Convention registration (M6): the delegate's own booking, and the secretariat's list of them.
 const CONVENTION = { to: '/dashboard/convention', label: 'National Convention 2026', icon: 'fa-calendar-days' }
@@ -207,7 +209,7 @@ export function navForRoles(roles = []) {
 
   if (admin) {
     // One admin list of 11 links mixed three jobs; grouped by area, as VISITA's sidebar is.
-    groups.push({ label: 'Pearl Awards admin', items: [ASSESSORS, RESULTS, ADJUDICATORS, ROSTER, WINNERS] })
+    groups.push({ label: 'Pearl Awards admin', items: [ASSESSORS, RESULTS, ADJUDICATORS, ROSTER, WINNERS, ANNOUNCE] })
     groups.push({ label: 'Convention admin', items: [REGISTRATIONS, TALLIES, EVALUATIONS, ALLOCATIONS, DESK_STAFF] })
     groups.push({ label: 'Access', items: [ACCESS] })
   } else if (canManageRegistrations(roles)) {
