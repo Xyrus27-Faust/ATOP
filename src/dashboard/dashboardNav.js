@@ -160,6 +160,8 @@ const DESK_STAFF = { to: '/dashboard/admin/registration-admins', label: 'Registr
 // Award categories now live on the public marketing page (ungated). The dashboard
 // nav links out to it rather than hosting its own copy.
 const AWARDS = { to: '/awards', label: 'Award Categories', icon: 'fa-award' }
+// Judged entries and winners, open to every signed-in user once results are announced.
+const REPOSITORY = { to: '/dashboard/repository', label: 'Entries & Winners', icon: 'fa-book-open' }
 const PROFILE = { to: '/dashboard/profile', label: 'Profile', icon: 'fa-id-badge' }
 
 // Sidebar nav grouped into role-based sections: [{ label, items }]. A user with several roles gets
@@ -204,13 +206,16 @@ export function navForRoles(roles = []) {
   if (checkIn && !isPureMarshal(roles)) groups.push(checkIn)
 
   if (admin) {
-    groups.push({ label: 'Administration', items: [ACCESS, ASSESSORS, RESULTS, ADJUDICATORS, ROSTER, WINNERS, REGISTRATIONS, TALLIES, EVALUATIONS, ALLOCATIONS, DESK_STAFF] })
+    // One admin list of 11 links mixed three jobs; grouped by area, as VISITA's sidebar is.
+    groups.push({ label: 'Pearl Awards admin', items: [ASSESSORS, RESULTS, ADJUDICATORS, ROSTER, WINNERS] })
+    groups.push({ label: 'Convention admin', items: [REGISTRATIONS, TALLIES, EVALUATIONS, ALLOCATIONS, DESK_STAFF] })
+    groups.push({ label: 'Access', items: [ACCESS] })
   } else if (canManageRegistrations(roles)) {
     // A Secretariat without the Admin role still works the registration list — and the tallies
     // taken off it, which is the secretariat's job rather than the admin's.
     groups.push({ label: 'Administration', items: [REGISTRATIONS, TALLIES] })
   }
-  groups.push({ label: null, items: [AWARDS, PROFILE] })
+  groups.push({ label: null, items: [REPOSITORY, AWARDS, PROFILE] })
   return groups
 }
 
