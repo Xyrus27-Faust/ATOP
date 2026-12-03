@@ -27,6 +27,7 @@ import ScoringQueuePage from './dashboard/pages/ScoringQueuePage'
 import ScoringEntryPage from './dashboard/pages/ScoringEntryPage'
 import AssessorAdminPage from './dashboard/pages/AssessorAdminPage'
 import ScoringResultsPage from './dashboard/pages/ScoringResultsPage'
+import RepositoryPage from './dashboard/pages/RepositoryPage'
 import FinalsQueuePage from './dashboard/pages/FinalsQueuePage'
 import FinalsBracketPage from './dashboard/pages/FinalsBracketPage'
 import AdjudicatorAdminPage from './dashboard/pages/AdjudicatorAdminPage'
@@ -172,6 +173,7 @@ export default function AppRoutes() {
             <Route path="admin/registration-admins" element={<RegistrationAdminsPage />} />
             <Route path="admin/evaluations" element={<AdminEvaluationPage />} />
           </Route>
+          <Route path="repository" element={<RepositoryPage />} />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
       </Route>

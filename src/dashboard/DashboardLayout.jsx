@@ -232,23 +232,30 @@ export const DASH_CSS = `
   .dash-nav::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
   .dash-nav-group { display: flex; flex-direction: column; gap: 4px; }
   .dash-nav-label {
-    font-family: var(--font-heading); font-size: 0.6rem; font-weight: 700;
-    letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.34);
+    font-family: var(--font-heading); font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.62);
     padding: 0 14px; margin: 10px 0 4px;
   }
   .dash-nav-group.is-tail { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
   .dash-nav-link {
-    display: flex; align-items: center; gap: 13px;
+    display: flex; align-items: center; gap: 13px; min-height: 44px;
     padding: 11px 14px; border-radius: var(--radius-sm);
     font-family: var(--font-heading); font-size: 0.86rem; font-weight: 600;
     color: rgba(255,255,255,0.66); position: relative;
     transition: var(--transition-fast);
   }
   .dash-nav-link i { width: 20px; text-align: center; font-size: 0.95rem; color: rgba(255,255,255,0.5); transition: var(--transition-fast); }
-  .dash-nav-link:hover { background: rgba(255,255,255,0.06); color: var(--white); }
-  .dash-nav-link:hover i { color: var(--gold-light); }
+  @media (hover: hover) {
+    .dash-nav-link:hover { background: rgba(255,255,255,0.06); color: var(--white); }
+    .dash-nav-link:hover i { color: var(--gold-light); }
+  }
+  /* The current page: tint plus a gold edge bar and bold text, so it never rests on colour alone. */
   .dash-nav-link.active {
-    background: rgba(200,168,75,0.18); color: var(--white);
+    background: rgba(200,168,75,0.18); color: var(--white); font-weight: 700;
+  }
+  .dash-nav-link.active::before {
+    content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px;
+    border-radius: 999px; background: var(--gold);
   }
   .dash-nav-link.active i { color: var(--gold); }
 
