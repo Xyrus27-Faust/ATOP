@@ -362,7 +362,8 @@ function InfoPopover({ title, children }) {
   )
 }
 
-export default function ScoringResultsPage() {
+// inTab: the Pearl Awards page already carries the heading, so the tab drops its own.
+export default function ScoringResultsPage({ inTab = false }) {
   const { user } = useAuth()
   const [cat, setCat] = useState(null)
   const [confirming, setConfirming] = useState(false)
@@ -463,8 +464,12 @@ export default function ScoringResultsPage() {
     <>
       <div className="dash-page-head">
         <div>
-          <span className="dash-eyebrow">Admin · Scoring</span>
-          <h1 className="dash-h1">Scoring results</h1>
+          {!inTab && (
+            <>
+              <span className="dash-eyebrow">Admin · Scoring</span>
+              <h1 className="dash-h1">Scoring results</h1>
+            </>
+          )}
           <p className="dash-sub">
             Review the 3PIC tally per category and close scoring to set finalists. Within each bracket,
             entries are ranked by highest average score (head-to-head only breaks exact ties) and must

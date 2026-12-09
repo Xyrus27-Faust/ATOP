@@ -134,7 +134,8 @@ function AddAdjudicator({ onChanged }) {
 }
 
 // Admin management of the finals panel: who is an adjudicator, and which categories they rank.
-export default function AdjudicatorAdminPage() {
+// inTab: the Pearl Awards page already carries the heading, so the tab drops its own.
+export default function AdjudicatorAdminPage({ inTab = false }) {
   const { user } = useAuth()
   const [editing, setEditing] = useState(null) // userId whose categories are being assigned
   const [draft, setDraft] = useState(() => new Set())
@@ -190,8 +191,12 @@ export default function AdjudicatorAdminPage() {
     <>
       <div className="dash-page-head">
         <div>
-          <span className="dash-eyebrow">Admin · Adjudicators</span>
-          <h1 className="dash-h1">Adjudicator panel</h1>
+          {!inTab && (
+            <>
+              <span className="dash-eyebrow">Admin · Adjudicators</span>
+              <h1 className="dash-h1">Adjudicator panel</h1>
+            </>
+          )}
           <p className="dash-sub">
             Adjudicators rank the finalists in the final round — a separate panel from the 3PIC assessors who
             score pre-finals. Assign each one the categories they’ll judge; an unassigned adjudicator sees an

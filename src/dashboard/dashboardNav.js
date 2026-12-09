@@ -127,19 +127,14 @@ const SUMMARY = { to: '/dashboard/summary', label: 'Summary', icon: 'fa-chart-pi
 const REVIEW = { to: '/dashboard/review', label: 'Review Queue', icon: 'fa-clipboard-check' }
 // Admins get the same list reframed as oversight — every entry, incl. drafts.
 const SUBMISSIONS = { to: '/dashboard/review', label: 'Submissions', icon: 'fa-layer-group' }
-// 3PIC scoring workspace, and the admin management of it.
+// 3PIC scoring workspace.
 const SCORING = { to: '/dashboard/scoring', label: 'Scoring', icon: 'fa-star-half-stroke' }
-const ASSESSORS = { to: '/dashboard/admin/assessors', label: 'Assessors', icon: 'fa-user-check' }
-const RESULTS = { to: '/dashboard/admin/scoring', label: 'Scoring Results', icon: 'fa-ranking-star' }
-// Finals adjudication workspace, and the admin management of it.
+// Finals adjudication workspace.
 const FINALS = { to: '/dashboard/finals', label: 'Finals', icon: 'fa-gavel' }
-const ADJUDICATORS = { to: '/dashboard/admin/adjudicators', label: 'Adjudicators', icon: 'fa-user-tie' }
-const WINNERS = { to: '/dashboard/admin/finals', label: 'Finals Results', icon: 'fa-trophy' }
-// The whole finalist roster on one screen, shaped like the official list so the two can be read
-// against each other — the per-category boards answer a different question.
-const ROSTER = { to: '/dashboard/admin/finalists', label: 'All Finalists', icon: 'fa-list-ol' }
-// The one switch that releases the judging outcome to entrants, the repository and the score mail.
-const ANNOUNCE = { to: '/dashboard/admin/announce', label: 'Announce Results', icon: 'fa-bullhorn' }
+// The admin's whole Pearl Awards job on one page, a tab per screen: scoring results, finalists,
+// finals results, the announce switch (releases the outcome to entrants, the repository and the score
+// mail), and the assessor and adjudicator panels.
+const PEARL = { to: '/dashboard/admin/pearl', label: 'Pearl Awards', icon: 'fa-ranking-star' }
 const ACCESS = { to: '/dashboard/admin/access', label: 'Manage Validators', icon: 'fa-user-shield' }
 // Convention registration (M6): the delegate's own booking, and the secretariat's list of them.
 const CONVENTION = { to: '/dashboard/convention', label: 'National Convention 2026', icon: 'fa-calendar-days' }
@@ -209,7 +204,7 @@ export function navForRoles(roles = []) {
 
   if (admin) {
     // One admin list of 11 links mixed three jobs; grouped by area, as VISITA's sidebar is.
-    groups.push({ label: 'Pearl Awards admin', items: [ASSESSORS, RESULTS, ADJUDICATORS, ROSTER, WINNERS, ANNOUNCE] })
+    groups.push({ label: 'Pearl Awards admin', items: [PEARL] })
     groups.push({ label: 'Convention admin', items: [REGISTRATIONS, TALLIES, EVALUATIONS, ALLOCATIONS, DESK_STAFF] })
     groups.push({ label: 'Access', items: [ACCESS] })
   } else if (canManageRegistrations(roles)) {
