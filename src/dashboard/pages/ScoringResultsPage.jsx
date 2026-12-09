@@ -312,6 +312,46 @@ function SummariesButton({ category, onFinished }) {
   )
 }
 
+// One entry's summary again (ATOP, 2026-12-09): after a bounce or a corrected address. The same endpoint as
+// the bulk button, narrowed to one entry with resend on. Inline confirm, since a mail can't be unsent.
+function ResendSummary({ category, entry, onFinished }) {
+  const [phase, setPhase] = useState('idle') // idle | confirm | sending
+
+  const resend = async () => {
+    setPhase('sending')
+    try {
+      const run = await api.post(
+        `/admin/scoring/${category}/send-summaries?send=true&resend=true&entryId=${entry.entryId}&take=1`,
+        undefined, { auth: true, timeoutMs: 90_000 })
+      onFinished(run.sent === 1
+        ? { tone: 'success', text: `Score summary emailed again to ${entry.lguName}.` }
+        : { tone: 'error', text: `The score summary for ${entry.lguName} didn’t go out. Try again.` })
+    } catch (err) {
+      onFinished({ tone: 'error', text: err?.message || `Couldn’t resend the summary for ${entry.lguName}.` })
+    }
+    // The row stays mounted through the reload, so put the link back.
+    setPhase('idle')
+  }
+
+  // The row toggles its breakdown on click: nothing in here may reach it.
+  const stop = (e) => e.stopPropagation()
+  return (
+    <span className="sr-resend" onClick={stop}>
+      {phase === 'idle' ? (
+        <button type="button" className="sr-resend-link" onClick={() => setPhase('confirm')}>Resend</button>
+      ) : (
+        <>
+          <span className="sr-resend-q">Email {entry.lguName} again?</span>
+          <button type="button" className="dash-btn is-sm" onClick={resend} disabled={phase === 'sending'}>
+            {phase === 'sending' ? 'Sending…' : 'Send'}
+          </button>
+          <button type="button" className="dash-btn is-ghost is-sm" onClick={() => setPhase('idle')} disabled={phase === 'sending'}>Cancel</button>
+        </>
+      )}
+    </span>
+  )
+}
+
 // A small click-to-open info popover. Portaled to <body> so the table's overflow container
 // can't clip it; closes on outside click, Escape, or any scroll/resize.
 function InfoPopover({ title, children }) {
@@ -602,6 +642,9 @@ export default function ScoringResultsPage() {
                                   {r.scoreSummarySentAt && (
                                     <span className="sr-sent"><i className="fas fa-envelope-circle-check" aria-hidden="true" /> Summary emailed {formatDate(r.scoreSummarySentAt, { dateStyle: 'medium' })}</span>
                                   )}
+                                  {r.scoreSummarySentAt && results.finalized && (
+                                    <ResendSummary category={selected} entry={r} onFinished={(b) => { setBanner(b); resultsQ.reload() }} />
+                                  )}
                                 </td>
                                 <td className="sr-num sr-mean">{fmt(r.mean)}</td>
                                 <td className="sr-num">{r.copeland ?? '—'}</td>
@@ -766,6 +809,9 @@ export default function ScoringResultsPage() {
         .sr-send-error { font-size: 0.8rem; color: #B91C1C; max-width: 260px; }
         .sr-sent { display: block; margin-top: 3px; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 600; color: var(--gray-600); }
         .sr-sent i { color: var(--gold-dark); margin-right: 4px; }
+        .sr-resend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+        .sr-resend-link { background: none; border: 0; padding: 0; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 700; color: var(--navy); text-decoration: underline; cursor: pointer; }
+        .sr-resend-q { font-family: var(--font-heading); font-size: 0.78rem; font-weight: 700; color: var(--navy); }
         .sr-bd-print { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 0 16px 16px; font-family: var(--font-body); font-size: 0.76rem; color: var(--gray-600); }
 
         /* Printed score summary: everything but the sheet is hidden while it prints. */
