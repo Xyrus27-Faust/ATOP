@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import SiteLayout from '@/components/SiteLayout'
 import { useAsync } from '@/dashboard/useAsync'
 import { fetchCurrentEvent } from '@/lib/eventInfo'
 import { checkEvaluationIdentity, evaluationCertificateUrl, getEvaluationForm, submitEvaluation } from '@/lib/evaluation'
@@ -82,7 +83,7 @@ export default function EvaluationPage() {
   }
   if (!data.form.open) {
     return (
-      <Shell eventName={data.form.eventName}>
+      <Shell>
         <State icon="fa-lock" title="The evaluation form is closed">Thank you to everyone who took the time to answer.</State>
       </Shell>
     )
@@ -302,7 +303,7 @@ function Evaluation({ slug, form }) {
 
   if (phase === 'done') {
     return (
-      <Shell eventName={form.eventName}>
+      <Shell>
         <State icon={done.icon} tone={done.tone} title={done.title}>
           {done.body}
           {done.certificateUrl && (
@@ -317,9 +318,9 @@ function Evaluation({ slug, form }) {
 
   if (phase === 'identify') {
     return (
-      <Shell eventName={form.eventName}>
+      <Shell>
         <form className="ev-card ev-intro" onSubmit={check} noValidate>
-          <p className="ev-kicker">Post-convention evaluation</p>
+          <p className="ev-kicker">Post-convention evaluation{form.eventName ? ` · ${form.eventName}` : ''}</p>
           <h1 className="ev-h1">Tell us how the convention went</h1>
           <p className="ev-lead">It takes about 10 minutes. First, let&rsquo;s find your registration.</p>
           {notice && <p className="ev-notice" role="status"><i className="fas fa-floppy-disk" aria-hidden="true" /> {notice}</p>}
@@ -375,7 +376,7 @@ function Evaluation({ slug, form }) {
   const section = sections[step]
   const last = step === sections.length - 1
   return (
-    <Shell eventName={form.eventName}>
+    <Shell>
       <div className="ev-who">
         <i className="fas fa-user-check" aria-hidden="true" />
         <span>
@@ -432,35 +433,21 @@ function State({ icon, title, tone, children }) {
   )
 }
 
-function Shell({ eventName, children }) {
+function Shell({ children }) {
   return (
-    <div className="ev">
-      <header className="ev-head">
-        <img src="/Untitled.png" alt="ATOP" className="ev-logo" />
-        <div className="ev-head-text">
-          <span className="ev-event">{eventName || 'ATOP Convention'}</span>
-          <span className="ev-sub">Evaluation form</span>
-        </div>
-      </header>
-      <main className="ev-main">{children}</main>
-      <style>{EVALUATION_CSS}</style>
-    </div>
+    <SiteLayout page="evaluation">
+      <div className="ev">
+        <main className="ev-main">{children}</main>
+        <style>{EVALUATION_CSS}</style>
+      </div>
+    </SiteLayout>
   )
 }
 
 const EVALUATION_CSS = `
-  .ev { min-height: 100dvh; background: var(--off-white); color: var(--text-body); font-family: var(--font-body); }
-  .ev-head {
-    display: flex; align-items: center; gap: 12px; padding: 16px 16px 72px;
-    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-mid) 60%, var(--navy-light) 100%);
-    color: var(--white);
-  }
-  .ev-logo { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; background: var(--white); padding: 3px; }
-  .ev-head-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-  .ev-event { font-family: var(--font-heading); font-weight: 700; font-size: 0.92rem; line-height: 1.2; }
-  .ev-sub { font-size: 0.76rem; color: rgba(255, 255, 255, 0.7); }
+  .ev { background: var(--off-white); color: var(--text-body); font-family: var(--font-body); }
   .ev-main {
-    max-width: 560px; margin: -56px auto 0; padding: 0 16px calc(104px + env(safe-area-inset-bottom));
+    max-width: 560px; margin: 0 auto; padding: 20px 16px 0;
     display: flex; flex-direction: column; gap: 12px;
   }
 
@@ -573,7 +560,7 @@ const EVALUATION_CSS = `
   .ev-pick.is-na.is-on { background: var(--gray-600); border-color: var(--gray-600); }
 
   .ev-bar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    position: sticky; bottom: 0; z-index: 10; margin: 0 -16px;
     background: rgba(255, 255, 255, 0.96); border-top: 1px solid var(--gray-200);
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); backdrop-filter: blur(6px);
   }

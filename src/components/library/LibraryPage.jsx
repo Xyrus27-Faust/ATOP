@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import SiteLayout from '@/components/SiteLayout'
 import { useAsync } from '@/dashboard/useAsync'
 import { pageOf, PAGE_SIZE } from '@/dashboard/paging'
 import { getLibrary, getLibraryEntry } from '@/lib/library'
@@ -350,14 +351,8 @@ export default function LibraryPage() {
   }, [])
 
   return (
+    <SiteLayout page="library">
     <div className="lb">
-      <header className="lb-head">
-        <img src="/Untitled.png" alt="ATOP" className="lb-logo" />
-        <div className="lb-head-text">
-          <span className="lb-event">ATOP Pearl Awards</span>
-          <span className="lb-sub">E-Library</span>
-        </div>
-      </header>
       <main className="lb-main">
         {loading ? (
           <div className="lb-card lb-skel" aria-busy="true" aria-label="Loading the e-library">
@@ -379,20 +374,15 @@ export default function LibraryPage() {
       </main>
       <style>{CSS}</style>
     </div>
+    </SiteLayout>
   )
 }
 
 const CSS = `
-  .lb { min-height: 100dvh; background: var(--off-white); color: var(--text-body); font-family: var(--font-body); }
-  .lb-head {
-    display: flex; align-items: center; gap: 12px; padding: 10px 16px;
-    background: var(--navy); color: var(--white);
-  }
-  .lb-logo { width: 36px; height: 36px; object-fit: contain; border-radius: 8px; background: var(--white); padding: 3px; }
-  .lb-head-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-  .lb-event { font-family: var(--font-heading); font-weight: 700; font-size: 0.92rem; line-height: 1.2; }
-  .lb-sub { font-size: 0.76rem; color: rgba(255, 255, 255, 0.7); }
+  .lb { --site-h: 71px; background: var(--off-white); color: var(--text-body); font-family: var(--font-body); }
   .lb-main { max-width: 760px; margin: 12px auto 0; padding: 0 16px calc(48px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+  .lb-intro { scroll-margin-top: calc(var(--site-h) + 8px); }
+  .lb-row { scroll-margin-top: calc(var(--site-h) + 56px); }
   .lb-card { background: var(--white); border-radius: 14px; padding: 16px; border: 1px solid var(--gray-200); }
   .lb-state { text-align: center; padding: 48px 16px; color: var(--gray-600); display: flex; flex-direction: column; gap: 14px; align-items: center; }
   .lb-state p { margin: 0; }
@@ -424,7 +414,7 @@ const CSS = `
   .lb-count { margin: 10px 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; font-size: 0.86rem; color: var(--gray-600); }
   .lb-muted { font-size: 0.84rem; color: var(--gray-600); margin: 0; }
   .lb-cat { padding: 0; overflow: clip; }
-  .lb-cat-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 16px; background: var(--navy); }
+  .lb-cat-head { position: sticky; top: var(--site-h); z-index: 2; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 16px; background: var(--navy); }
   .lb-cat-num { font-family: var(--font-heading); font-weight: 800; font-size: 0.8rem; color: var(--navy); background: var(--gold); border-radius: 5px; padding: 3px 8px; }
   .lb-cat-name { font-family: var(--font-heading); font-size: 1rem; font-weight: 800; color: var(--white); margin: 0; flex: 1 1 auto; min-width: 0; line-height: 1.25; }
   .lb-level { margin: 0; padding: 10px 16px; background: var(--gray-100); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--navy); }
@@ -473,7 +463,7 @@ const CSS = `
   .lb-top3 .lb-detail { padding-left: 22px; }
   .lb-top1 .lb-bar { margin-left: -28px; padding-left: 28px; }
   .lb-top3 .lb-bar { margin-left: -22px; padding-left: 22px; }
-  .lb-bar { position: sticky; top: 56px; z-index: 1; display: flex; align-items: center; gap: 10px; margin: 0 -16px; padding: 6px 16px; background: var(--white); border-bottom: 1px solid var(--gray-200); }
+  .lb-bar { position: sticky; top: calc(var(--site-h) + 56px); z-index: 1; display: flex; align-items: center; gap: 10px; margin: 0 -16px; padding: 6px 16px; background: var(--white); border-bottom: 1px solid var(--gray-200); }
   .lb-bar-title { flex: 1; min-width: 0; font-weight: 700; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lb-bar-close { flex: none; }
   .lb-fold { border-bottom: 1px solid var(--gray-200); }
