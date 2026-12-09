@@ -1,6 +1,11 @@
+import { useNavigate } from 'react-router-dom';
+
 const quickLinks = [
-  'Home', 'About Us', 'Membership', 'Programs', 'News & Events', 'Resources', 'Contact Us',
+  'Home', 'About Us', 'Membership', 'Programs', 'News & Events', 'Resources', 'E-Library', 'Contact Us',
 ];
+
+// Quick links that are real routes rather than sections of the home page.
+const routeLinks = { 'E-Library': '/library' };
 
 const programs = [
   'Capacity Building',
@@ -21,6 +26,7 @@ const pageMap = {
 };
 
 export default function Footer({ setCurrentPage }) {
+  const navigate = useNavigate();
   return (
     <footer className="footer" id="footer">
       <div className="container">
@@ -48,10 +54,11 @@ export default function Footer({ setCurrentPage }) {
               {quickLinks.map((link) => (
                 <li key={link}>
                   <a 
-                    href="#" 
+                    href={routeLinks[link] ?? '#'}
                     id={`footer-link-${link.toLowerCase().replace(/[\s&]/g, '-')}`}
                     onClick={(e) => {
                       e.preventDefault();
+                      if (routeLinks[link]) return navigate(routeLinks[link]);
                       setCurrentPage(pageMap[link]);
                       window.scrollTo(0, 0);
                     }}
