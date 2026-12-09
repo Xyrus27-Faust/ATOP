@@ -466,12 +466,14 @@ button {
   color: var(--navy);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  padding: 10px 16px;
+  padding: 10px 12px;
   border-radius: var(--radius-sm);
   transition: var(--transition-fast);
   cursor: pointer;
   white-space: nowrap;
 }
+
+button.nav-link { background: none; border: 0; line-height: inherit; }
 
 .nav-link:hover,
 .nav-link.active {
@@ -496,7 +498,7 @@ button {
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.nav-item:hover .nav-link i {
+.nav-item.open .nav-link i {
   transform: rotate(180deg);
 }
 
@@ -519,7 +521,7 @@ button {
   z-index: 100;
 }
 
-.nav-item:hover .dropdown {
+.nav-item.open .dropdown {
   opacity: 1;
   visibility: visible;
   transform: translateY(0) scale(1);
@@ -1381,8 +1383,8 @@ button {
   }
 }
 
-/* The 9-item nav needs ~1240px; collapse to the hamburger before it overflows. */
-@media (max-width: 1260px) {
+/* The 7-item nav (two dropdowns) needs ~1100px; collapse to the hamburger before it overflows. */
+@media (max-width: 1120px) {
   .nav-links { display: none; }
   .hamburger { display: flex; }
 }

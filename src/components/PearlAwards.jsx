@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 export default function PearlAwards({ setCurrentPage }) {
   const [activeTab, setActiveTab] = useState('overview');
@@ -7,6 +8,9 @@ export default function PearlAwards({ setCurrentPage }) {
     {
       src: '/Pearl Award.jpg',
       title: 'The Pearl Award Trophy',
+      // The one card that goes somewhere: the public e-library of all entries and winners.
+      to: '/library',
+      cta: 'See all 2026 entries and winners',
       desc: 'The symbol of national excellence, honoring local government units that demonstrate exceptional governance and sustainable tourism practices.',
     },
     {
@@ -28,7 +32,10 @@ export default function PearlAwards({ setCurrentPage }) {
       content: (
         <div className="tab-details">
           <p>
-            The **ATOP National Tourism Pearl Awards** recognize the best practices in local governance, destination management, and sustainable tourism development in the Philippines.
+            The <strong>ATOP National Tourism Pearl Awards</strong> recognize the best practices in local governance, destination management, and sustainable tourism development in the Philippines.
+          </p>
+          <p>
+            Read every 2026 entry and winner in the <Link to="/library" className="pearl-inline-link">E-Library</Link>. It opens once the results are announced.
           </p>
           <div className="objectives-grid">
             <div className="obj-card">
@@ -160,18 +167,24 @@ export default function PearlAwards({ setCurrentPage }) {
 
         {/* Gallery Grid */}
         <div className="pearl-photo-grid">
-          {photos.map((photo, index) => (
-            <div className="pearl-photo-card" key={index}>
-              <div className="pearl-img-wrapper">
-                <img src={photo.src} alt={photo.title} className="pearl-img" />
-                <div className="pearl-img-overlay"></div>
-              </div>
-              <div className="pearl-card-content">
-                <h3>{photo.title}</h3>
-                <p>{photo.desc}</p>
-              </div>
-            </div>
-          ))}
+          {photos.map((photo, index) => {
+            const body = (
+              <>
+                <div className="pearl-img-wrapper">
+                  <img src={photo.src} alt={photo.title} className="pearl-img" />
+                  <div className="pearl-img-overlay"></div>
+                </div>
+                <div className="pearl-card-content">
+                  <h3>{photo.title}</h3>
+                  <p>{photo.desc}</p>
+                  {photo.to && <span className="pearl-card-cta">{photo.cta} <i className="fas fa-arrow-right" aria-hidden="true"></i></span>}
+                </div>
+              </>
+            );
+            return photo.to
+              ? <Link to={photo.to} className="pearl-photo-card pearl-photo-link" key={index}>{body}</Link>
+              : <div className="pearl-photo-card" key={index}>{body}</div>;
+          })}
         </div>
 
         {/* Interactive Tabs Section */}
@@ -267,6 +280,20 @@ export default function PearlAwards({ setCurrentPage }) {
           box-shadow: var(--shadow-lg);
           border-color: rgba(200, 168, 75, 0.25);
         }
+
+        .pearl-photo-link { text-decoration: none; color: inherit; cursor: pointer; }
+        .pearl-card-cta {
+          margin-top: 16px;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          min-height: 44px;
+          font-weight: 700;
+          font-size: 0.9rem;
+          color: var(--navy);
+        }
+        .pearl-card-cta i { color: var(--gold-dark); }
+        .pearl-inline-link { color: var(--navy); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 
         .pearl-img-wrapper {
           position: relative;
