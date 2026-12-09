@@ -3,6 +3,7 @@ import { api } from '@/lib/apiClient'
 import { useAsync } from '../useAsync'
 import { Loading, ErrorState } from '../components/states'
 import Modal from '../components/Modal'
+import LibraryQr from '@/components/library/LibraryQr'
 
 // The Philippines keeps no daylight saving, so Manila is always +08:00 and the picker's value can
 // be pinned to it whatever timezone the admin's laptop is set to.
@@ -20,14 +21,14 @@ const manila = (iso) => new Date(iso).toLocaleString('en-US', {
 
 const EFFECTS = [
   'Each entrant’s own entry shows Finalist or Eliminated.',
-  'Entries & Winners opens to every signed-in user.',
+  'The public E-Library of entries and winners opens to anyone with its link.',
   'Score summaries can be emailed from Scoring Results.',
 ]
 
 const CONFIRM = {
-  now: { title: 'Announce the results now?', yes: 'Yes, announce', body: 'Every entrant will see whether they made the finals, and every signed-in user will see the winners.' },
-  schedule: { title: 'Schedule the announcement?', yes: 'Yes, schedule', body: 'At that time, every entrant will see whether they made the finals, and every signed-in user will see the winners. Nothing changes before then.' },
-  withdraw: { title: 'Withdraw the announcement?', yes: 'Yes, withdraw', body: 'Entrants go back to seeing “Validated” and Entries & Winners empties. Score summaries already emailed cannot be taken back.' },
+  now: { title: 'Announce the results now?', yes: 'Yes, announce', body: 'Every entrant will see whether they made the finals, and anyone with the E-Library link will see the entries and winners.' },
+  schedule: { title: 'Schedule the announcement?', yes: 'Yes, schedule', body: 'At that time, every entrant will see whether they made the finals, and anyone with the E-Library link will see the entries and winners. Nothing changes before then.' },
+  withdraw: { title: 'Withdraw the announcement?', yes: 'Yes, withdraw', body: 'Entrants go back to seeing “Validated” and the E-Library empties (a page already open elsewhere can keep showing for up to 5 minutes). Score summaries already emailed cannot be taken back.' },
 }
 
 /**
@@ -154,6 +155,15 @@ export default function ResultsAnnouncementPage() {
         )}
       </div>
 
+      <div className="dash-card dash-card-pad ra-card ra-qr">
+        <p className="ra-lead">E-Library QR</p>
+        <p className="ra-note">
+          For the results slides and the certificates. It opens the E-Library, which stays empty until the
+          results are announced.
+        </p>
+        <LibraryQr />
+      </div>
+
       {c && (
         <Modal title={c.title} onClose={() => { if (!saving) { setAsking(null); setSaveError(null) } }}>
           <p className="ra-modal-body">
@@ -189,6 +199,7 @@ export default function ResultsAnnouncementPage() {
         .ra-modal-body { font-size: 0.95rem; line-height: 1.55; color: var(--navy); }
         .ra-modal-actions { display: flex; flex-direction: column-reverse; gap: 10px; margin-top: 18px; }
         .ra-gap { margin-top: 4px; }
+        .ra-qr { margin-top: 16px; }
         @media (min-width: 640px) {
           .ra-row, .ra-actions { flex-direction: row; align-items: center; }
           .ra-row .dash-input { flex: 1 1 auto; }
