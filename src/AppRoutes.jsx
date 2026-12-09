@@ -27,7 +27,6 @@ import ScoringQueuePage from './dashboard/pages/ScoringQueuePage'
 import ScoringEntryPage from './dashboard/pages/ScoringEntryPage'
 import AssessorAdminPage from './dashboard/pages/AssessorAdminPage'
 import ScoringResultsPage from './dashboard/pages/ScoringResultsPage'
-import RepositoryPage from './dashboard/pages/RepositoryPage'
 import FinalsQueuePage from './dashboard/pages/FinalsQueuePage'
 import FinalsBracketPage from './dashboard/pages/FinalsBracketPage'
 import AdjudicatorAdminPage from './dashboard/pages/AdjudicatorAdminPage'
@@ -55,6 +54,7 @@ import EvaluationPage from './components/evaluation/EvaluationPage'
 import AdminEvaluationPage from './dashboard/pages/AdminEvaluationPage'
 import ResultsAnnouncementPage from './dashboard/pages/ResultsAnnouncementPage'
 import RosterPage from './components/roster/RosterPage'
+import LibraryPage from './components/library/LibraryPage'
 
 // Auth pages are real routes (the emailed links point at /verify-email and
 // /reset-password). The authenticated dashboard lives under /dashboard, guarded
@@ -76,6 +76,8 @@ export default function AppRoutes() {
       <Route path="/evaluation" element={<EvaluationPage />} />
       {/* The convention roster — the Certificate of Appearance's QR opens it. Public: names and LGUs only. */}
       <Route path="/roster" element={<RosterPage />} />
+      {/* The e-library of the year's entries and winners — the QR on a certificate and on the results slides opens it. Public: summaries, places and narratives, no scores. */}
+      <Route path="/library" element={<LibraryPage />} />
 
       <Route element={<ProtectedRoute />}>
         {/* Scoring an entry is a focused, full-screen task (its own shell, no dashboard
@@ -175,7 +177,7 @@ export default function AppRoutes() {
             <Route path="admin/registration-admins" element={<RegistrationAdminsPage />} />
             <Route path="admin/evaluations" element={<AdminEvaluationPage />} />
           </Route>
-          <Route path="repository" element={<RepositoryPage />} />
+          <Route path="repository" element={<Navigate to="/library" replace />} />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
       </Route>
