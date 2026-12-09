@@ -17,21 +17,12 @@ import NewsPage from './components/NewsPage';
 import ResourcesPage from './components/ResourcesPage';
 import ContactPage from './components/ContactPage';
 import PublicAwardCategoriesPage from './components/PublicAwardCategoriesPage';
+import { PAGE_PATHS } from './lib/sitePages';
 
 // The marketing pages are real URLs so refresh, browser back/forward, and deep
 // links work (previously the nav was state-only and a refresh reset to home).
 // The nav still calls setCurrentPage(id); we translate that to a route change and
 // derive the active page from the URL, so the child components stay unchanged.
-const PAGE_PATHS = {
-  home: '/',
-  about: '/about',
-  membership: '/membership',
-  programs: '/programs',
-  news: '/news',
-  resources: '/resources',
-  contact: '/contact',
-  awards: '/awards',
-};
 
 function pageFromPath(pathname) {
   const match = Object.keys(PAGE_PATHS).find((id) => PAGE_PATHS[id] === pathname);
