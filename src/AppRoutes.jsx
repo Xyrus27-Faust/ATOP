@@ -25,14 +25,9 @@ import ReviewerAdminPage from './dashboard/pages/ReviewerAdminPage'
 import AdminAccessPage from './dashboard/pages/AdminAccessPage'
 import ScoringQueuePage from './dashboard/pages/ScoringQueuePage'
 import ScoringEntryPage from './dashboard/pages/ScoringEntryPage'
-import AssessorAdminPage from './dashboard/pages/AssessorAdminPage'
-import ScoringResultsPage from './dashboard/pages/ScoringResultsPage'
 import FinalsQueuePage from './dashboard/pages/FinalsQueuePage'
 import FinalsBracketPage from './dashboard/pages/FinalsBracketPage'
-import AdjudicatorAdminPage from './dashboard/pages/AdjudicatorAdminPage'
 import RegistrationAdminsPage from './dashboard/pages/RegistrationAdminsPage'
-import FinalsResultsPage from './dashboard/pages/FinalsResultsPage'
-import FinalistRosterPage from './dashboard/pages/FinalistRosterPage'
 import ConventionPage from './dashboard/pages/ConventionPage'
 import NewRegistrationPage from './dashboard/pages/NewRegistrationPage'
 import RegistrationDetailPage from './dashboard/pages/RegistrationDetailPage'
@@ -52,7 +47,7 @@ import CheckpointDetailPage from './dashboard/pages/CheckpointDetailPage'
 import PassPage from './components/pass/PassPage'
 import EvaluationPage from './components/evaluation/EvaluationPage'
 import AdminEvaluationPage from './dashboard/pages/AdminEvaluationPage'
-import ResultsAnnouncementPage from './dashboard/pages/ResultsAnnouncementPage'
+import PearlAdminPage from './dashboard/pages/PearlAdminPage'
 import RosterPage from './components/roster/RosterPage'
 import LibraryPage from './components/library/LibraryPage'
 
@@ -163,12 +158,14 @@ export default function AppRoutes() {
             {/* Adding a checkpoint is an admin's, like opening one (ATOP, 2026-10-15). */}
             <Route path="admin/checkin/checkpoints/new" element={<NewCheckpointPage />} />
             <Route path="admin/reviewers" element={<ReviewerAdminPage />} />
-            <Route path="admin/assessors" element={<AssessorAdminPage />} />
-            <Route path="admin/scoring" element={<ScoringResultsPage />} />
-            <Route path="admin/adjudicators" element={<AdjudicatorAdminPage />} />
-            <Route path="admin/finals" element={<FinalsResultsPage />} />
-            <Route path="admin/finalists" element={<FinalistRosterPage />} />
-            <Route path="admin/announce" element={<ResultsAnnouncementPage />} />
+            {/* The six Pearl Awards admin screens are tabs of one page; old URLs land on their tab. */}
+            <Route path="admin/pearl" element={<PearlAdminPage />} />
+            <Route path="admin/assessors" element={<Navigate to="/dashboard/admin/pearl?tab=assessors" replace />} />
+            <Route path="admin/scoring" element={<Navigate to="/dashboard/admin/pearl?tab=scoring" replace />} />
+            <Route path="admin/adjudicators" element={<Navigate to="/dashboard/admin/pearl?tab=adjudicators" replace />} />
+            <Route path="admin/finals" element={<Navigate to="/dashboard/admin/pearl?tab=finals" replace />} />
+            <Route path="admin/finalists" element={<Navigate to="/dashboard/admin/pearl?tab=finalists" replace />} />
+            <Route path="admin/announce" element={<Navigate to="/dashboard/admin/pearl?tab=announce" replace />} />
             <Route path="admin/access" element={<AdminAccessPage />} />
             {/* The staff lists have moved three times; an old bookmark still lands on them. */}
             <Route path="admin/checkin/staff" element={<OldStaff />} />

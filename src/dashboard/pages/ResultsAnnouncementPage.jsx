@@ -37,7 +37,8 @@ const CONFIRM = {
  * by itself; null withdraws them. The API already existed (PUT /admin/finals/results-announcement);
  * until this page only a hand-made request could set it.
  */
-export default function ResultsAnnouncementPage() {
+// inTab: the Pearl Awards page already carries the heading, so the tab drops its own.
+export default function ResultsAnnouncementPage({ inTab = false }) {
   const stateQ = useAsync(() => api.get('/admin/finals/results-announcement', { auth: true }), [])
   // Separate from the state above: a failure here only loses the warning, never the page.
   const pendingQ = useAsync(async () => {
@@ -88,8 +89,12 @@ export default function ResultsAnnouncementPage() {
     <>
       <div className="dash-page-head">
         <div>
-          <span className="dash-eyebrow">Admin · Pearl Awards</span>
-          <h1 className="dash-h1">Announce results</h1>
+          {!inTab && (
+            <>
+              <span className="dash-eyebrow">Admin · Pearl Awards</span>
+              <h1 className="dash-h1">Announce results</h1>
+            </>
+          )}
           <p className="dash-sub">Choose when entrants see how they did. Times are Manila time.</p>
         </div>
       </div>

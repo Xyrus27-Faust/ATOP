@@ -29,7 +29,8 @@ function Finalist({ f, showRank }) {
   )
 }
 
-export default function FinalistRosterPage() {
+// inTab: the Pearl Awards page already carries the heading, so the tab drops its own.
+export default function FinalistRosterPage({ inTab = false }) {
   const { user } = useAuth()
   const [showRank, setShowRank] = useState(true)
   const [query, setQuery] = useState('')
@@ -70,8 +71,12 @@ export default function FinalistRosterPage() {
     <>
       <div className="dash-page-head">
         <div>
-          <span className="dash-eyebrow">Admin · Finals</span>
-          <h1 className="dash-h1">All finalists</h1>
+          {!inTab && (
+            <>
+              <span className="dash-eyebrow">Admin · Finals</span>
+              <h1 className="dash-h1">All finalists</h1>
+            </>
+          )}
           <p className="dash-sub">
             Every finalist in the edition, by category and bracket — laid out the way the official
             list is, to be read against it.

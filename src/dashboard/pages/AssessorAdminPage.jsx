@@ -136,7 +136,8 @@ function AddAssessor({ onChanged }) {
 
 // Admin management of 3PIC assessor ↔ award-category assignments. A tabular roster (better for
 // scanning than cards); Edit opens a focused modal for the category checklist.
-export default function AssessorAdminPage() {
+// inTab: the Pearl Awards page already carries the heading, so the tab drops its own.
+export default function AssessorAdminPage({ inTab = false }) {
   const { user } = useAuth()
   const [editing, setEditing] = useState(null) // userId being assigned
   const [draft, setDraft] = useState(() => new Set())
@@ -196,8 +197,12 @@ export default function AssessorAdminPage() {
     <>
       <div className="dash-page-head">
         <div>
-          <span className="dash-eyebrow">Admin · Assessors</span>
-          <h1 className="dash-h1">Assessor assignments</h1>
+          {!inTab && (
+            <>
+              <span className="dash-eyebrow">Admin · Assessors</span>
+              <h1 className="dash-h1">Assessor assignments</h1>
+            </>
+          )}
           <p className="dash-sub">
             Assign award categories to each 3PIC assessor. An assessor only sees and scores entries in their
             assigned categories; an unassigned assessor sees an empty scoring queue. Aim for a consistent panel

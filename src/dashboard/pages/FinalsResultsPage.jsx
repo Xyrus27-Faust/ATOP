@@ -86,7 +86,8 @@ function BallotBreakdown({ state, categoryNumber, bracket, finalized, onReopened
   )
 }
 
-export default function FinalsResultsPage() {
+// inTab: the Pearl Awards page already carries the heading, so the tab drops its own.
+export default function FinalsResultsPage({ inTab = false }) {
   const { user } = useAuth()
   const [cat, setCat] = useState(null)
   const [confirming, setConfirming] = useState(false)
@@ -247,8 +248,12 @@ export default function FinalsResultsPage() {
     <>
       <div className="dash-page-head">
         <div>
-          <span className="dash-eyebrow">Admin · Finals</span>
-          <h1 className="dash-h1">Finals results</h1>
+          {!inTab && (
+            <>
+              <span className="dash-eyebrow">Admin · Finals</span>
+              <h1 className="dash-h1">Finals results</h1>
+            </>
+          )}
           <p className="dash-sub">
             Every adjudicator ranks a bracket’s finalists 1..N. The <b>lowest average rank</b> wins: 1st is the
             Grand Winner, then First and Second Runner-Up. A bracket with a single finalist wins automatically.
