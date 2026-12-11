@@ -584,6 +584,8 @@ const CSS = `
   .lb-tab[aria-pressed="true"] .lb-tab-nm { display: block; }
   @media (max-width: 767px) {
     .lb-main { padding-right: 82px; }
+    .lb-pockets { margin: 0 6px 8px; padding: 8px 5px; }
+    .lb-pk .lb-detail { margin: 0 4px 4px; padding: 0 10px 12px; }
     .lb:has(.lb-detail) .lb-main { padding-right: 52px; }
     .lb:has(.lb-detail) .lb-sub { display: none; }
     .lb-tab[aria-pressed="true"] { width: 42px; padding: 0 9px 0 0; justify-content: flex-end; }
