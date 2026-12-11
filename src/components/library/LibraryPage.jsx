@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import SiteLayout from '@/components/SiteLayout'
 import { useAsync } from '@/dashboard/useAsync'
@@ -365,6 +365,7 @@ function Library({ data }) {
   const paged = pageBlocks(buildBlocks(matches, searching), urlPage, PAGE_SIZE)
   // Levels of the chosen category on this page, for the jump pills under its edge tab.
   const onPage = category ? paged.blocks.filter((b) => String(b.number) === category).map((b) => b.bracket) : []
+  const narrow = useSyncExternalStore(watchNarrow, isNarrow, () => false)
   const turn = (page) => {
     change({ page: page > 1 ? String(page) : '' }, { replace: false })
     top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -453,12 +454,30 @@ function Library({ data }) {
 
       {paged.pages > 1 && (
         <nav className="lb-pager" aria-label="Pages">
-          <button type="button" className="lb-btn" disabled={paged.page <= 1} onClick={() => turn(paged.page - 1)}>
-            <i className="fas fa-chevron-left" aria-hidden="true" /> Previous
+          <button type="button" className="lb-btn lb-pg-prev" disabled={paged.page <= 1} onClick={() => turn(paged.page - 1)}>
+            <i className="fas fa-chevron-left" aria-hidden="true" /> Previous<span className="lb-pg-word"> page</span>
           </button>
-          <span className="lb-range">Page {paged.page} of {paged.pages}</span>
-          <button type="button" className="lb-btn" disabled={paged.page >= paged.pages} onClick={() => turn(paged.page + 1)}>
-            Next <i className="fas fa-chevron-right" aria-hidden="true" />
+          <ol className="lb-pages">
+            {pageItems(paged.page, paged.pages, narrow ? 0 : 1).map((n, i) => (
+              <li key={n === '…' ? `gap${i}` : n}>
+                {n === '…' ? (
+                  <span className="lb-gap" aria-hidden="true">…</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="lb-btn lb-pg"
+                    aria-label={`Page ${n}`}
+                    aria-current={n === paged.page ? 'page' : undefined}
+                    onClick={() => n !== paged.page && turn(n)}
+                  >
+                    {n}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
+          <button type="button" className="lb-btn lb-pg-next" disabled={paged.page >= paged.pages} onClick={() => turn(paged.page + 1)}>
+            Next<span className="lb-pg-word"> page</span> <i className="fas fa-chevron-right" aria-hidden="true" />
           </button>
         </nav>
       )}
@@ -471,6 +490,31 @@ function Library({ data }) {
     </>
   )
 }
+
+// Page numbers for the pager: 1 2 3 4 5 … 57. "…" marks a gap; siblings is how many numbers sit beside the current page.
+function pageItems(page, pages, siblings) {
+  const range = (a, b) => Array.from({ length: Math.max(b - a + 1, 0) }, (_, i) => a + i)
+  if (pages <= siblings * 2 + 5) return range(1, pages)
+  const first = 1
+  const last = pages
+  const start = Math.max(Math.min(page - siblings, pages - siblings * 2 - 2), 3)
+  const end = Math.min(Math.max(page + siblings, siblings * 2 + 3), pages - 2)
+  return [
+    first,
+    start > 3 ? '…' : 2,
+    ...range(start, end),
+    end < pages - 2 ? '…' : pages - 1,
+    last,
+  ]
+}
+
+const narrowQuery = '(max-width: 767px)'
+const watchNarrow = (cb) => {
+  const m = window.matchMedia(narrowQuery)
+  m.addEventListener('change', cb)
+  return () => m.removeEventListener('change', cb)
+}
+const isNarrow = () => window.matchMedia(narrowQuery).matches
 
 export default function LibraryPage() {
   const { loading, error, data, reload } = useAsync(getLibrary, [])
@@ -687,6 +731,22 @@ const CSS = `
   .lb-top { align-self: center; }
   .lb-note { padding: 8px 16px 16px; color: var(--gray-600); }
   .lb-range { font-variant-numeric: tabular-nums; }
-  .lb-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.84rem; color: var(--gray-600); }
+  /* Phone: numbers on top, Previous / Next page under them. Wide: Previous, numbers, Next page on one line. */
+  .lb-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.84rem; color: var(--gray-600); }
+  .lb-pages { grid-column: 1 / -1; grid-row: 1; display: flex; justify-content: center; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+  .lb-pg-prev { grid-row: 2; justify-self: start; }
+  .lb-pg-next { grid-row: 2; justify-self: end; }
+  .lb-pg { min-width: 40px; padding: 0 6px; }
+  .lb-pg-prev, .lb-pg-next { white-space: nowrap; }
+  .lb-pg-word { display: none; }
+  .lb-pg[aria-current="page"] { background: var(--navy); border-color: var(--navy); color: var(--white); font-weight: 700; }
+  .lb-gap { display: inline-block; min-width: 24px; text-align: center; }
+  @media (min-width: 768px) {
+    .lb-pager { grid-template-columns: auto 1fr auto; align-items: center; }
+    .lb-pg-word { display: inline; }
+    .lb-pages { grid-column: 2; grid-row: 1; }
+    .lb-pg-prev { grid-column: 1; grid-row: 1; }
+    .lb-pg-next { grid-column: 3; grid-row: 1; }
+  }
   @media (prefers-reduced-motion: reduce) { .lb * { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
 `
