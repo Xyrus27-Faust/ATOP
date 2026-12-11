@@ -90,6 +90,7 @@ export default function EntryEditorPage() {
           <p className="ed-sub">
             {category?.name} · {workingEntry.lguName} · {labelFor(COVERAGE_OPTIONS, workingEntry.coverage)}
           </p>
+          {workingEntry.certificateAvailable && <CertificateButton entry={workingEntry} />}
         </div>
         <div className="ed-head-side">
           <div className="ed-head-meter"><Readiness readiness={readiness} showList={false} /></div>
@@ -918,6 +919,33 @@ function SectionNav({ prev, next, onGo }) {
 // Owner self-service, tucked into a header overflow menu: withdraw a submission back to
 // Draft (before a reviewer takes it, while the window is open) or delete an entry that's
 // still in the owner's hands. Rare, lifecycle-level actions — kept out of the editing flow.
+/** The Certificate of Participation, once the score summary has gone out (the API says so). */
+function CertificateButton({ entry }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+
+  async function download() {
+    setBusy(true); setError(null)
+    try {
+      await api.download(`/entries/${entry.id}/certificate`, `atop-certificate-of-participation-${entry.id}.pdf`)
+    } catch {
+      setError('We couldn’t download your certificate. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div style={{ marginTop: 12 }}>
+      <button type="button" className="dash-btn" onClick={download} disabled={busy} aria-busy={busy}>
+        <i className={`fas ${busy ? 'fa-spinner fa-spin' : 'fa-download'}`} aria-hidden="true" />
+        {busy ? 'Preparing…' : 'Download certificate'}
+      </button>
+      {error && <p className="dash-error" role="alert" style={{ marginTop: 6 }}><i className="fas fa-circle-exclamation" aria-hidden="true" /> {error}</p>}
+    </div>
+  )
+}
+
 function EntryActions({ entry, win, onWithdrawn, onDeleted }) {
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState(null) // 'withdraw' | 'delete'
