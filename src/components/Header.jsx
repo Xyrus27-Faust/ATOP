@@ -17,6 +17,8 @@ const navItems = [
     children: ['Capacity Building', 'Conventions & Meetings', 'Research & Publications', 'Advocacy', 'Partnerships'],
   },
   { label: 'Pearl Awards', id: 'awards' },
+  // A real route: the public e-library of all entries and winners.
+  { label: 'E-Library', id: 'library', to: '/library' },
   {
     label: 'News & Events', id: 'news',
     children: ['Latest News', 'Upcoming Events', 'Press Releases', 'Gallery'],
@@ -30,10 +32,25 @@ const navItems = [
   { label: 'Evaluation', id: 'evaluation', to: '/evaluation' },
 ];
 
+// The desktop bar groups the general ATOP pages into two dropdowns so it stays short; the phone menu below keeps the flat list.
+// Pearl Awards, E-Library, Evaluation and Contact Us stay one click away on purpose.
+const byId = Object.fromEntries(navItems.map((item) => [item.id, item]));
+const desktopNav = [
+  byId.home,
+  { label: 'About ATOP', id: 'about-group', group: [byId.about, byId.membership, byId.programs] },
+  byId.awards,
+  byId.library,
+  byId.evaluation,
+  { label: 'News & Resources', id: 'news-group', group: [byId.news, byId.resources] },
+  byId.contact,
+];
+
 export default function Header({ scrolled, currentPage, setCurrentPage }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
+  const navRef = useRef(null);
+  const [openGroup, setOpenGroup] = useState(null);
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
@@ -53,6 +70,32 @@ export default function Header({ scrolled, currentPage, setCurrentPage }) {
       document.removeEventListener('keydown', onKey);
     };
   }, [userMenuOpen]);
+
+  // Dismiss an open nav dropdown on an outside click or Escape (focus goes back to its button).
+  useEffect(() => {
+    if (!openGroup) return;
+    function onDocClick(e) {
+      if (navRef.current && !navRef.current.contains(e.target)) setOpenGroup(null);
+    }
+    function onKey(e) {
+      if (e.key !== 'Escape') return;
+      navRef.current?.querySelector('[aria-expanded="true"]')?.focus();
+      setOpenGroup(null);
+    }
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [openGroup]);
+
+  function goTo(item) {
+    setOpenGroup(null);
+    if (item.to) return navigate(item.to);
+    setCurrentPage(item.id);
+    window.scrollTo(0, 0);
+  }
 
   return (
     <>
@@ -132,17 +175,38 @@ export default function Header({ scrolled, currentPage, setCurrentPage }) {
             </a>
 
             {/* Desktop Nav */}
-            <ul className="nav-links">
-              {navItems.map((item) => (
+            <ul className="nav-links" ref={navRef}>
+              {desktopNav.map((item) => item.group ? (
+                <li className={`nav-item ${openGroup === item.id ? 'open' : ''}`} key={item.id}>
+                  <button
+                    type="button"
+                    className={`nav-link ${item.group.some((g) => g.id === currentPage) ? 'active' : ''}`}
+                    id={`nav-${item.id}`}
+                    aria-haspopup="true"
+                    aria-expanded={openGroup === item.id}
+                    onClick={() => setOpenGroup(openGroup === item.id ? null : item.id)}
+                  >
+                    {item.label} <i className="fas fa-chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div className="dropdown">
+                    {item.group.map((child) => (
+                      <a
+                        href="#"
+                        key={child.id}
+                        id={`nav-${child.id}`}
+                        onClick={(e) => { e.preventDefault(); goTo(child); }}
+                      >
+                        {child.label}
+                      </a>
+                    ))}
+                  </div>
+                </li>
+              ) : (
                 <li className="nav-item" key={item.id}>
                   <span
                     className={`nav-link ${currentPage === item.id ? 'active' : ''}`}
                     id={`nav-${item.id}`}
-                    onClick={() => {
-                      if (item.to) return navigate(item.to);
-                      setCurrentPage(item.id);
-                      window.scrollTo(0, 0);
-                    }}
+                    onClick={() => goTo(item)}
                   >
                     {item.label}
                   </span>

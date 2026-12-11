@@ -127,17 +127,14 @@ const SUMMARY = { to: '/dashboard/summary', label: 'Summary', icon: 'fa-chart-pi
 const REVIEW = { to: '/dashboard/review', label: 'Review Queue', icon: 'fa-clipboard-check' }
 // Admins get the same list reframed as oversight — every entry, incl. drafts.
 const SUBMISSIONS = { to: '/dashboard/review', label: 'Submissions', icon: 'fa-layer-group' }
-// 3PIC scoring workspace, and the admin management of it.
+// 3PIC scoring workspace.
 const SCORING = { to: '/dashboard/scoring', label: 'Scoring', icon: 'fa-star-half-stroke' }
-const ASSESSORS = { to: '/dashboard/admin/assessors', label: 'Assessors', icon: 'fa-user-check' }
-const RESULTS = { to: '/dashboard/admin/scoring', label: 'Scoring Results', icon: 'fa-ranking-star' }
-// Finals adjudication workspace, and the admin management of it.
+// Finals adjudication workspace.
 const FINALS = { to: '/dashboard/finals', label: 'Finals', icon: 'fa-gavel' }
-const ADJUDICATORS = { to: '/dashboard/admin/adjudicators', label: 'Adjudicators', icon: 'fa-user-tie' }
-const WINNERS = { to: '/dashboard/admin/finals', label: 'Finals Results', icon: 'fa-trophy' }
-// The whole finalist roster on one screen, shaped like the official list so the two can be read
-// against each other — the per-category boards answer a different question.
-const ROSTER = { to: '/dashboard/admin/finalists', label: 'All Finalists', icon: 'fa-list-ol' }
+// The admin's whole Pearl Awards job on one page, a tab per screen: scoring results, finalists,
+// finals results, the announce switch (releases the outcome to entrants, the repository and the score
+// mail), and the assessor and adjudicator panels.
+const PEARL = { to: '/dashboard/admin/pearl', label: 'Pearl Awards', icon: 'fa-ranking-star' }
 const ACCESS = { to: '/dashboard/admin/access', label: 'Manage Validators', icon: 'fa-user-shield' }
 // Convention registration (M6): the delegate's own booking, and the secretariat's list of them.
 const CONVENTION = { to: '/dashboard/convention', label: 'National Convention 2026', icon: 'fa-calendar-days' }
@@ -160,6 +157,8 @@ const DESK_STAFF = { to: '/dashboard/admin/registration-admins', label: 'Registr
 // Award categories now live on the public marketing page (ungated). The dashboard
 // nav links out to it rather than hosting its own copy.
 const AWARDS = { to: '/awards', label: 'Award Categories', icon: 'fa-award' }
+// Judged entries and winners, open to every signed-in user once results are announced.
+const REPOSITORY = { to: '/dashboard/repository', label: 'Entries & Winners', icon: 'fa-book-open' }
 const PROFILE = { to: '/dashboard/profile', label: 'Profile', icon: 'fa-id-badge' }
 
 // Sidebar nav grouped into role-based sections: [{ label, items }]. A user with several roles gets
@@ -204,13 +203,16 @@ export function navForRoles(roles = []) {
   if (checkIn && !isPureMarshal(roles)) groups.push(checkIn)
 
   if (admin) {
-    groups.push({ label: 'Administration', items: [ACCESS, ASSESSORS, RESULTS, ADJUDICATORS, ROSTER, WINNERS, REGISTRATIONS, TALLIES, EVALUATIONS, ALLOCATIONS, DESK_STAFF] })
+    // One admin list of 11 links mixed three jobs; grouped by area, as VISITA's sidebar is.
+    groups.push({ label: 'Pearl Awards admin', items: [PEARL] })
+    groups.push({ label: 'Convention admin', items: [REGISTRATIONS, TALLIES, EVALUATIONS, ALLOCATIONS, DESK_STAFF] })
+    groups.push({ label: 'Access', items: [ACCESS] })
   } else if (canManageRegistrations(roles)) {
     // A Secretariat without the Admin role still works the registration list — and the tallies
     // taken off it, which is the secretariat's job rather than the admin's.
     groups.push({ label: 'Administration', items: [REGISTRATIONS, TALLIES] })
   }
-  groups.push({ label: null, items: [AWARDS, PROFILE] })
+  groups.push({ label: null, items: [REPOSITORY, AWARDS, PROFILE] })
   return groups
 }
 
