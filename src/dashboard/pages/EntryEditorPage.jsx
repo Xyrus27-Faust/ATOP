@@ -937,7 +937,7 @@ function CertificateButton({ entry }) {
 
   return (
     <div style={{ marginTop: 12 }}>
-      <button type="button" className="dash-btn" onClick={download} disabled={busy} aria-busy={busy}>
+      <button type="button" className="dash-btn" style={{ minHeight: 44 }} onClick={download} disabled={busy} aria-busy={busy}>
         <i className={`fas ${busy ? 'fa-spinner fa-spin' : 'fa-download'}`} aria-hidden="true" />
         {busy ? 'Preparing…' : 'Download certificate'}
       </button>
